@@ -1,0 +1,12 @@
+tensorflow==2.12.0
+opencv-python-headless
+numpy
+pandas
+matplotlib
+seaborn
+streamlit
+streamlit-drawable-canvas
+scikit-learn
+mlflow
+Pillow
+joblib
