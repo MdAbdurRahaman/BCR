@@ -431,12 +431,13 @@ def main() -> None:
         
         with mlflow.start_run(run_name=exp["name"]):
             # Log params
+            lr_param = 5e-4 if exp["name"] == "Custom_CNN" else 1e-3
             mlflow.log_param("model_type", exp["name"])
             mlflow.log_param("epochs", epochs)
             mlflow.log_param("batch_size", batch_size)
             mlflow.log_param("num_classes", num_classes)
             mlflow.log_param("optimizer", "Adam")
-            mlflow.log_param("learning_rate", 1e-3)
+            mlflow.log_param("learning_rate", lr_param)
             
             # Prepare inputs with tf.data.Dataset mapping
             if exp["input_channels"] == 3:
@@ -517,8 +518,18 @@ def main() -> None:
             mlflow.log_artifact(report_file)
             mlflow.log_artifact(plot_file)
             
-            # Log keras model
-            mlflow.keras.log_model(model, "model")
+            # Log keras model with signature
+            try:
+                from mlflow.models import infer_signature
+                # Extract a sample batch from test_ds_run for signature inference
+                sample_batch, _ = next(iter(test_ds_run))
+                sample_input = sample_batch.numpy()
+                sample_output = model.predict(sample_input[:1], verbose=0)
+                signature = infer_signature(sample_input[:1], sample_output)
+                mlflow.keras.log_model(model, "model", signature=signature)
+            except Exception as e:
+                logging.warning(f"Could not log model signature: {e}")
+                mlflow.keras.log_model(model, "model")
             
             # Save the final validation accuracy of this model
             val_acc = history.history["val_accuracy"][-1]
