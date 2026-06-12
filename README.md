@@ -180,7 +180,7 @@ Typical training metrics achieved:
 ## Screenshots
 
 ### Streamlit Application
-![Streamlit App Interface](screenshots/streamlit_app.png)
+![Streamlit App Interface](screenshots/streamlit_app.jpg)
 
 ### MLflow Dashboard
-![MLflow Experiment Runs](screenshots/mlflow_experiment.png)
+![MLflow Experiment Runs](screenshots/mlflow_experiment.jpg)
